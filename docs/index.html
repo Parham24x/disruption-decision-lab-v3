@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Disruption Agentic Lab — راهنمای تعاملی پروژه</title>
+<meta name="description" content="ورک‌فلوی ایجنتیک LangGraph برای پاسخ به اختلال‌های لجستیکی: استخراج با LLM، راستی‌آزمایی قطعی، بهینه‌سازی، شبیه‌سازی تصادفی، مدل تصمیم و اینتراپت انسانی." />
+<link rel="stylesheet" href="site/style.css" />
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#top"><span class="brand-mark">◈</span> Disruption Agentic Lab</a>
+  <nav aria-label="بخش‌های سایت">
+    <a href="#workflow">ورک‌فلو</a>
+    <a href="#run">روش اجرا</a>
+    <a href="#files">فایل‌های پروژه</a>
+    <a href="#results">نتایج</a>
+    <a href="#fixes">اصلاحات نسبت به v2</a>
+    <a class="nav-cta" href="https://github.com/Parham24x/disruption-agentic-lab" target="_blank" rel="noopener">گیت‌هاب ↗</a>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <p class="eyebrow">LangGraph Agentic Workflow · LLM + Decision Model + Deterministic Guardrails</p>
+    <h1>از پیام اپراتور تا طرح بازیابیِ<br />قابل‌اعتماد — بدون سپردن تصمیم به LLM</h1>
+    <p class="lead">
+      پیام فارسی/انگلیسی اپراتور (مسدودی مسیر، خرابی خودرو، جهش تقاضا — حتی چند اختلال هم‌زمان)
+      وارد یک گراف ایجنتیک می‌شود: LLM فقط <b>استخراج و پیشنهاد</b> می‌دهد،
+      ابزارهای قطعی <b>راستی‌آزمایی، بهینه‌سازی و شبیه‌سازی</b> می‌کنند، مدل تصمیم فقط
+      <b>مشاوره</b> می‌دهد و Gate بر اساس سیاست ازپیش‌ثبت‌شده <b>تصمیم اجرا</b> می‌گیرد.
+      موارد نامطمئن در یک اینتراپت واقعی انسانی متوقف می‌شوند.
+    </p>
+    <div class="hero-cta">
+      <a class="btn primary" href="#workflow">مشاهده ورک‌فلو تعاملی</a>
+      <a class="btn" href="#run">چطور اجرا کنم؟</a>
+      <a class="btn ghost" href="https://github.com/Parham24x/disruption-agentic-lab" target="_blank" rel="noopener">مشاهده کد در گیت‌هاب ↗</a>
+    </div>
+    <ul class="chips" aria-label="مشخصات کلیدی">
+      <li>LangGraph StateGraph</li>
+      <li>۲۶ تست آفلاین</li>
+      <li>اجرای کاملاً آفلاین ممکن است</li>
+      <li>هر LLM سازگار با OpenAI (ازجمله Ollama لوکال)</li>
+      <li>سیاست ریسک ازپیش‌ثبت‌شده</li>
+    </ul>
+  </section>
+
+  <section id="workflow" class="section">
+    <h2>۱) ورک‌فلو را قدم‌به‌قدم ببینید</h2>
+    <p class="section-lead">روی هر نود کلیک کنید تا ببینید چه می‌کند، چه ورودی/خروجی دارد، LLM کجا اجازه اثر دارد و وقتی خطا رخ می‌دهد چه اتفاقی می‌افتد.</p>
+    <div class="workflow-wrap">
+      <div class="nodes" id="nodeButtons" role="tablist" aria-label="نودهای ورک‌فلو"></div>
+      <article class="node-detail" id="nodeDetail" aria-live="polite"></article>
+    </div>
+    <div class="authority">
+      <h3>ترتیب اقتدار — هرگز برعکس نمی‌شود</h3>
+      <ol>
+        <li><b>راستی‌آزمایی قطعی</b> و قواعد اجباری ارجاع به انسان</li>
+        <li><b>قیود سخت سیاست</b> روی метрик‌های شبیه‌سازی‌شده</li>
+        <li><b>امتیاز مدل تصمیم</b> — فقط ارجاع به انسان (escalate)، هرگز تصویب</li>
+        <li><b>LLM</b> — فقط استخراج، پیشنهاد و توضیح</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="run" class="section">
+    <h2>۲) چطور پیاده‌سازی و اجرا کنم؟</h2>
+    <p class="section-lead">پیش‌نیاز فقط Python 3.11+ است. بدون هیچ کلید API هم پروژه کامل اجرا می‌شود (پارسر قاعده‌ای آفلاین). برای LLM، هر مدل سازگار با OpenAI کافی است؛ ساده‌ترین مسیر، Ollama روی خودتان است.</p>
+
+    <div class="steps">
+      <article class="step">
+        <h3><span class="step-no">۱</span> دریافت و نصب</h3>
+        <pre class="code" dir="ltr"><code id="c1">git clone https://github.com/Parham24x/disruption-agentic-lab.git
+cd disruption-agentic-lab
+python -m venv .venv
+# Windows PowerShell:  .venv\Scripts\Activate.ps1
+# macOS/Linux:         source .venv/bin/activate
+pip install -e ".[dev,solver,llm]"</code></pre>
+        <button class="copy" data-copy="c1">کپی دستورها</button>
+        <p>افزونه <code dir="ltr">[solver]</code> یعنی OR-Tools، و <code dir="ltr">[llm]</code> یعنی ابزار اتصال به مدل زبانی. نصب بدون آن‌ها هم ممکن است (فقط greedy و fallback قاعده‌ای فعال می‌شود).</p>
+      </article>
+
+      <article class="step">
+        <h3><span class="step-no">۲</span> اجرای آفلاین (بدون اینترنت و کلید)</h3>
+        <pre class="code" dir="ltr"><code id="c2"># اجرای دمو با خروجی خوانا:
+disruption-lab demo --message-file examples/message_en.txt \
+  --policy examples/policy.json --provider rules --reps 300 --seed 42
+
+# پیام فارسی:
+disruption-lab demo --message-file examples/message_fa.txt \
+  --policy examples/policy.json --provider rules
+
+# همان خروجی به صورت JSON کامل (برای ماشین/اتوماسیون):
+disruption-lab demo --message "The route to store B is blocked for six hours" \
+  --policy examples/policy.json --provider rules --format json</code></pre>
+        <button class="copy" data-copy="c2">کپی دستورها</button>
+      </article>
+
+      <article class="step">
+        <h3><span class="step-no">۳</span> دیدن اینتراپت انسانی</h3>
+        <pre class="code" dir="ltr"><code id="c3"># مکان اختلال مشخص نیست؛ گراف در نود human متوقف می‌شود و از شما تصمیم می‌خواهد:
+disruption-lab demo --message "A truck broke down for 2 hours" \
+  --policy examples/policy.json --provider rules --interactive</code></pre>
+        <button class="copy" data-copy="c3">کپی دستورها</button>
+        <p>گزینه‌های پاسخ: <code dir="ltr">approve</code> / <code dir="ltr">reject</code> / <code dir="ltr">override</code> (همراه شناسه طرح).</p>
+      </article>
+
+      <article class="step">
+        <h3><span class="step-no">۴</span> وصل‌کردن LLM (لوکال یا ابری)</h3>
+        <pre class="code" dir="ltr"><code id="c4"># الف) Ollama لوکال — کاملاً آفلاین (یک‌بار مدل را بگیرید):
+ollama pull llama3.1
+
+# ب) تنظیم محیط (PowerShell):
+$env:DISRUPTION_LAB_LLM_MODEL = "llama3.1"
+$env:DISRUPTION_LAB_LLM_BASE_URL = "http://localhost:11434/v1"
+# bash/zsh:  export DISRUPTION_LAB_LLM_MODEL=llama3.1
+
+# ج) اجرا با پرووایدر خودکار (از روی env):
+disruption-lab demo --message-file examples/message_multi_en.txt --provider auto
+
+# برای API ابری فقط BASE_URL و API_KEY را عوض کنید؛ کد تغییری نمی‌کند.</code></pre>
+        <button class="copy" data-copy="c4">کپی دستورها</button>
+      </article>
+
+      <article class="step">
+        <h3><span class="step-no">۵</span> مدل تصمیم (اختیاری) و بررسی محیط</h3>
+        <pre class="code" dir="ltr"><code id="c5">disruption-lab doctor   # کدام پرووایدرها/حل‌کننده‌ها فعال‌اند؟
+
+# سرویس تصمیم خارجی از نوع Jev (POST /decisions) — اختیاری:
+$env:DISRUPTION_LAB_DECISION_BASE_URL = "http://localhost:9000"
+$env:DISRUPTION_LAB_DECISION_MODEL = "risk-classifier"</code></pre>
+        <button class="copy" data-copy="c5">کپی دستورها</button>
+        <p>خالی‌گذاشتن این متغیرها یعنی امتیازدهنده محلی شفاف داخلی. مدل تصمیم هرگز Gate را override نمی‌کند؛ فقط پرریسک‌ها را به انسان ارجاع می‌دهد.</p>
+      </article>
+
+      <article class="step">
+        <h3><span class="step-no">۶</span> تست، بنچمارک و Docker</h3>
+        <pre class="code" dir="ltr"><code id="c6">python -m pytest -q                                   # ۲۶ تست آفلاین
+disruption-lab benchmark --scenarios 40 --reps 200 --seed 123
+disruption-lab sensitivity --message-file examples/message_en.txt
+
+docker build -t disruption-agentic-lab .
+docker run disruption-agentic-lab</code></pre>
+        <button class="copy" data-copy="c6">کپی دستورها</button>
+      </article>
+    </div>
+  </section>
+
+  <section id="files" class="section">
+    <h2>۳) همه فایل‌های پروژه — هر فایل چرا هست و چه کاربردی دارد؟</h2>
+    <p class="section-lead">در جست‌وجو تایپ کنید یا روی هر فایل کلیک کنید: نقش، دلیل وجود، اجزای کلیدی و وابستگی‌هایش نمایش داده می‌شود.</p>
+    <div class="explorer">
+      <aside class="file-tree">
+        <input id="fileSearch" type="search" placeholder="جست‌وجوی فایل… (مثلاً planner)" aria-label="جست‌وجوی فایل" />
+        <div id="fileList"></div>
+      </aside>
+      <article class="file-detail" id="fileDetail" aria-live="polite"></article>
+    </div>
+  </section>
+
+  <section id="results" class="section">
+    <h2>۴) نتایج بنچمارک (داده مصنوعی، سیاست ازپیش‌ثبت‌شده)</h2>
+    <p class="section-lead">۴۰ اپیزود × ۲۰۰ تکرار، seed برابر 123، پرووایدر قاعده‌ای آفلاین. جدول کامل و پروتکل در <code dir="ltr">results/benchmark.md</code> و فایل <code dir="ltr">docs/benchmark-protocol.md</code> در ریپو است.</p>
+    <div class="bars" id="bars" aria-label="نمودار هزینه بازوهای بنچمارک"></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>بازو</th><th>میانگین هزینه</th><th>سرویس</th><th>CVaR95 ‏(h)</th><th>unsafe-auto</th><th>ارجاع به انسان</th></tr></thead>
+        <tbody>
+          <tr><td dir="ltr">static_heuristic</td><td>749.4</td><td>0.982</td><td>2.29</td><td>0.025</td><td>0.000</td></tr>
+          <tr><td dir="ltr">deterministic_opt_only</td><td>455.5</td><td>0.982</td><td>0.36</td><td>0.000</td><td>0.000</td></tr>
+          <tr><td dir="ltr">sim_no_gate</td><td>452.6</td><td>0.982</td><td>0.08</td><td>0.000</td><td>0.000</td></tr>
+          <tr class="hl"><td dir="ltr">full_system_gate</td><td>452.6</td><td>0.982</td><td>0.08</td><td>0.000</td><td>0.325</td></tr>
+          <tr><td dir="ltr">oracle_upper_bound</td><td>453.8</td><td>0.982</td><td>0.05</td><td>0.000</td><td>0.000</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">خواندن صادقانه: در این اپیزودهای مصنوعی آسان، Gate عمدتاً ارجاع می‌دهد و هزینه‌اش با <code>sim_no_gate</code> برابر است؛ سودش این است که هنگام عدم قطعیت استخراج یا نزدیک‌شدن به حدود سیاست، هیچ طرحی خودکار اجرا نمی‌شود. دقت پارسر قاعده‌ای روی دیتاست مستقل 0.683 (همه splitها) گزارش شده است — عدد LLM باید برای هر مدل جدا سنجیده شود.</p>
+  </section>
+
+  <section id="fixes" class="section">
+    <h2>۵) چه ایرادهایی از v2 اصلاح شد؟</h2>
+    <p class="section-lead">روی هر مورد کلیک کنید تا اصلاح متناظر در v3 را ببینید. جدول کامل: <code dir="ltr">docs/migration-from-v2.md</code></p>
+    <div class="acc">
+      <details><summary>باگ «حرف تعریف A = فروشگاه A» و تصویب خودکار اشتباه</summary><p>Fallback تک‌حرفی حذف شد. استخراج باید شاهدِ verbatim داشته باشد و شناسه‌اش در کاتالوگ شبکه موجود باشد؛ پیام بدون مکان مشخص به انسان ارجاع می‌شود. تست رگرسیون: <code dir="ltr">test_article_a_is_never_a_node_and_never_auto_approved</code>.</p></details>
+      <details><summary>پارسر قاعده‌ای شکننده (‏surged و delayed را نمی‌دید)</summary><p>استخراج اصلی به LLM سپرده شد (چندبرچسبی، با احتمال حضور و اکشن پیشنهادی) و fallback قاعده‌ای با الگوهای inflectionدار بازنویسی شد. حلقه خوداصلاحی LangGraph خطاهای راستی‌آزمایی را به پرامپت برمی‌گرداند (حداکثر ۲ تلاش).</p></details>
+      <details><summary>«VRPTW» که assignment ساده بود و سه معنای متناقض ظرفیت</summary><p>حالا انتخاب مسیر بخشی از تصمیم CP-SAT است، چند مبدأ پشتیبانی می‌شود و ظرفیت «هر سفر» (وسیله + یال) در planner و checker و simulator دقیقاً یکی است. ظرفیت یال که قبلاً enforce نمی‌شد، اکنون در checker و simulator اعمال می‌شود.</p></details>
+      <details><summary>شل‌کردن قید شانس به 0.50 برای پاس‌شدن بنچمارک</summary><p>سیاست در <code dir="ltr">examples/policy.json</code> پیش از تولید نتیجه commit شده (ε=0.10) و مقدار تحویل با ضریب ایمنی مشتق‌شده از خود ε و CV تقاضا محاسبه می‌شود؛ قید از ابتدا شدنی است، نه اینکه بعداً شل شود.</p></details>
+      <details><summary>PuLP شکسته با خطای بلعیده‌شده، خروجی‌های دوباره‌محاسبه‌شده و فیدبک خودتأییدکننده</summary><p>PuLP حذف شد (CP-SAT ← greedy با یک تابع هزینه). بنچمارک هر پلن را یک بار شبیه‌سازی می‌کند. فیدبک فقط مشاهده واقعی اپراتور را (با اعتبارسنجی اجباری) وارد posterior می‌کند؛ پیش‌بینی هرگز داده محسوب نمی‌شود.</p></details>
+      <details><summary>پیچیدگی زیاد، فایل‌های بلااستفاده و خروجی JSON خام</summary><p>کد مرده و فایل‌های بی‌ارجاع حذف شدند، منطق هزینه/تایم‌لاین یکپارچه شد و خروجی پیش‌فرض CLI یک کارت خلاصه اپراتوری است (JSON کامل با <code dir="ltr">--format json</code> باقی است).</p></details>
+    </div>
+  </section>
+
+  <section class="section cta-card">
+    <h2>شروع کنید</h2>
+    <p>کافی است ریپو را clone و یک دستور دمو را اجرا کنید — بدون اینترنت، بدون کلید API:</p>
+    <pre class="code" dir="ltr"><code id="c7">git clone https://github.com/Parham24x/disruption-agentic-lab.git
+cd disruption-agentic-lab
+pip install -e ".[dev,solver,llm]"
+disruption-lab demo --message-file examples/message_fa.txt --provider rules</code></pre>
+    <button class="copy" data-copy="c7">کپی دستورها</button>
+    <p class="note">محدودیت‌ها صادقانه در <code dir="ltr">docs/limitations.md</code>: داده مصنوعی، مقیاس کوچک شبکه، و نیاز به سنجش جدا برای هر مدل زبانی.</p>
+  </section>
+</main>
+
+<footer>
+  <p>Disruption Agentic Lab — LangGraph workflow · LLM extraction · deterministic verification · CP-SAT · SimPy · policy gate</p>
+  <p><a href="https://github.com/Parham24x/disruption-agentic-lab" target="_blank" rel="noopener">github.com/Parham24x/disruption-agentic-lab ↗</a></p>
+</footer>
+<script src="site/app.js"></script>
+</body>
+</html>
