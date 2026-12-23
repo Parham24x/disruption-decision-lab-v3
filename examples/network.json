@@ -1,0 +1,35 @@
+{
+  "nodes": [
+    {"id": "SUP", "kind": "supplier", "inventory_units": 300, "demand_units": 0, "deadline_hours": null, "dock_capacity": 2},
+    {"id": "D", "kind": "depot", "inventory_units": 300, "demand_units": 0, "deadline_hours": null, "dock_capacity": 2},
+    {"id": "H", "kind": "hub", "inventory_units": 0, "demand_units": 0, "deadline_hours": null, "dock_capacity": 2},
+    {"id": "A", "kind": "store", "inventory_units": 0, "demand_units": 40, "deadline_hours": 12, "dock_capacity": 1},
+    {"id": "B", "kind": "store", "inventory_units": 0, "demand_units": 50, "deadline_hours": 10, "dock_capacity": 1},
+    {"id": "C", "kind": "store", "inventory_units": 0, "demand_units": 30, "deadline_hours": 14, "dock_capacity": 1},
+    {"id": "E", "kind": "store", "inventory_units": 0, "demand_units": 35, "deadline_hours": 13, "dock_capacity": 1}
+  ],
+  "edges": [
+    {"id": "SUP-D", "source": "SUP", "target": "D", "travel_mean_hours": 1.0, "travel_sd_hours": 0.2, "cost_per_trip": 20, "capacity_units": 120, "blocked": false},
+    {"id": "SUP-B", "source": "SUP", "target": "B", "travel_mean_hours": 3.5, "travel_sd_hours": 0.6, "cost_per_trip": 70, "capacity_units": 90, "blocked": false},
+    {"id": "D-A", "source": "D", "target": "A", "travel_mean_hours": 2.0, "travel_sd_hours": 0.4, "cost_per_trip": 40, "capacity_units": 100, "blocked": false},
+    {"id": "D-B", "source": "D", "target": "B", "travel_mean_hours": 2.5, "travel_sd_hours": 0.5, "cost_per_trip": 50, "capacity_units": 100, "blocked": false},
+    {"id": "D-C", "source": "D", "target": "C", "travel_mean_hours": 3.0, "travel_sd_hours": 0.6, "cost_per_trip": 55, "capacity_units": 100, "blocked": false},
+    {"id": "D-E", "source": "D", "target": "E", "travel_mean_hours": 2.2, "travel_sd_hours": 0.45, "cost_per_trip": 45, "capacity_units": 100, "blocked": false},
+    {"id": "D-H", "source": "D", "target": "H", "travel_mean_hours": 1.0, "travel_sd_hours": 0.2, "cost_per_trip": 25, "capacity_units": 120, "blocked": false},
+    {"id": "H-B", "source": "H", "target": "B", "travel_mean_hours": 2.0, "travel_sd_hours": 0.4, "cost_per_trip": 45, "capacity_units": 100, "blocked": false},
+    {"id": "H-A", "source": "H", "target": "A", "travel_mean_hours": 2.2, "travel_sd_hours": 0.4, "cost_per_trip": 45, "capacity_units": 100, "blocked": false},
+    {"id": "H-E", "source": "H", "target": "E", "travel_mean_hours": 1.9, "travel_sd_hours": 0.35, "cost_per_trip": 42, "capacity_units": 100, "blocked": false},
+    {"id": "H-C", "source": "H", "target": "C", "travel_mean_hours": 2.6, "travel_sd_hours": 0.5, "cost_per_trip": 50, "capacity_units": 100, "blocked": false}
+  ],
+  "vehicles": [
+    {"id": "V1", "home_node_id": "D", "capacity_units": 60, "available_at_hours": 0, "cost_per_hour": 12},
+    {"id": "V2", "home_node_id": "D", "capacity_units": 80, "available_at_hours": 0, "cost_per_hour": 15}
+  ],
+  "current_time_hours": 0,
+  "backup_vehicle_cost": 180,
+  "backup_callout_delay_hours": 1.0,
+  "backup_unavailability_prob": 0.1,
+  "split_handling_cost": 35,
+  "delay_penalty_per_unit_hour": 2.0,
+  "demand_cv": 0.15
+}

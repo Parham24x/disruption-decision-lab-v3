@@ -1,0 +1,121 @@
+id,language,text,true_type,true_node,true_duration_hours,true_severity,split
+fa_001,fa,مسیر فروشگاه الف به دلیل ترافیک سنگین حدود شش ساعت مسدود است و وضعیت شدید گزارش شده است.,route_blockage,A,6.0,0.85,train
+fa_002,fa,جاده منتهی به فروشگاه ب ۳ ساعت بسته است و شرایط متوسط است.,route_blockage,B,3.0,0.5,train
+fa_003,fa,حرکت به سمت فروشگاه ج به علت انسداد مسیر برای ۹۰ دقیقه متوقف شده است؛ وضعیت زیاد.,route_blockage,C,1.5,0.7,train
+fa_004,fa,ترافیک سنگین در مسیر فروشگاه الف باعث مسدودی حدود دو روز شده است.,route_blockage,A,48.0,0.25,validation
+fa_005,fa,از مسدود بودن راه فروشگاه ب برای حدود دوازده ساعت گزارش رسیده است؛ شدت اختلال.,route_blockage,B,12.0,0.45,test
+fa_006,fa,مسیر فروشگاه ج به دلیل ترافیک سنگین حدود مسدود است و وضعیت شدید گزارش شده است.,route_blockage,C,,0.85,train
+fa_007,fa,جاده منتهی به چهار ساعت بسته است و شرایط متوسط است.,route_blockage,,4.0,0.5,train
+fa_008,fa,مشکلی در مسیر پیش آمده و ارسال‌ها متوقف‌اند و شرایط نامشخص است.,route_blockage,,,0.7,train
+fa_009,fa,ترافیک سنگین در مسیر فروشگاه ج باعث مسدودی حدود ۳ ساعت شده است.,route_blockage,C,3.0,0.25,validation
+fa_010,fa,از مسدود بودن راه فروشگاه الف برای حدود ۹۰ دقیقه گزارش رسیده است؛ شدت اختلال.,route_blockage,A,1.5,0.45,test
+fa_011,fa,خودرو در مسیر فروشگاه الف خراب شده است و تعمیر آن حدود شش ساعت طول می‌کشد؛ وضعیت شدید است.,vehicle_breakdown,A,6.0,0.85,train
+fa_012,fa,ماشین توزیع فروشگاه ب خراب شده و برای ۳ ساعت زمین‌گیر است.,vehicle_breakdown,B,3.0,0.5,train
+fa_013,fa,کامیون حامل بار فروشگاه ج از کار افتاده است؛ خرابی زیاد است و تعمیر ۹۰ دقیقه طول می‌کشد.,vehicle_breakdown,C,1.5,0.7,train
+fa_014,fa,خودرو حمل بار در مسیر فروشگاه الف دچار خرابی شده و حدود دو روز متوقف است.,vehicle_breakdown,A,48.0,0.25,validation
+fa_015,fa,گزارش خرابی خودرو در مسیر فروشگاه ب آمده است؛ مدت توقف حدود دوازده ساعت و شدت.,vehicle_breakdown,B,12.0,0.45,test
+fa_016,fa,خودرو در مسیر فروشگاه ج خراب شده است و تعمیر آن حدود طول می‌کشد؛ وضعیت شدید است.,vehicle_breakdown,C,,0.85,train
+fa_017,fa,ماشین توزیع خراب شده و برای چهار ساعت زمین‌گیر است.,vehicle_breakdown,,4.0,0.5,train
+fa_018,fa,مشکلی در مسیر پیش آمده و ارسال‌ها متوقف‌اند و شرایط نامشخص است.,vehicle_breakdown,,,0.7,train
+fa_019,fa,خودرو حمل بار در مسیر فروشگاه ج دچار خرابی شده و حدود ۳ ساعت متوقف است.,vehicle_breakdown,C,3.0,0.25,validation
+fa_020,fa,گزارش خرابی خودرو در مسیر فروشگاه الف آمده است؛ مدت توقف حدود ۹۰ دقیقه و شدت.,vehicle_breakdown,A,1.5,0.45,test
+fa_021,fa,تقاضا در فروشگاه الف به صورت شدید افزایش یافته است و سفارش‌ها برای شش ساعت زیاد شده‌اند.,demand_surge,A,6.0,0.85,train
+fa_022,fa,هجوم مشتریان به فروشگاه ب باعث افزایش تقاضا شده و این وضعیت ۳ ساعت ادامه دارد.,demand_surge,B,3.0,0.5,train
+fa_023,fa,در فروشگاه ج افزایش تقاضا دیده می‌شود؛ شرایط زیاد است و حدود ۹۰ دقیقه ادامه دارد.,demand_surge,C,1.5,0.7,train
+fa_024,fa,سفارش‌های فروشگاه الف ناگهان زیاد شده‌اند و تقاضا برای دو روز در سطح کم است.,demand_surge,A,48.0,0.25,validation
+fa_025,fa,افزایش سفارش در فروشگاه ب گزارش شده است و بار کاری برای دوازده ساعت بالا رفته است.,demand_surge,B,12.0,0.45,test
+fa_026,fa,تقاضا در فروشگاه ج به صورت شدید افزایش یافته است و سفارش‌ها برای زیاد شده‌اند.,demand_surge,C,,0.85,train
+fa_027,fa,هجوم مشتریان به باعث افزایش تقاضا شده و این وضعیت چهار ساعت ادامه دارد.,demand_surge,,4.0,0.5,train
+fa_028,fa,مشکلی در مسیر پیش آمده و ارسال‌ها متوقف‌اند و شرایط نامشخص است.,demand_surge,,,0.7,train
+fa_029,fa,سفارش‌های فروشگاه ج ناگهان زیاد شده‌اند و تقاضا برای ۳ ساعت در سطح کم است.,demand_surge,C,3.0,0.25,validation
+fa_030,fa,افزایش سفارش در فروشگاه الف گزارش شده است و بار کاری برای ۹۰ دقیقه بالا رفته است.,demand_surge,A,1.5,0.45,test
+fa_031,fa,تامین کننده محموله فروشگاه الف را با تاخیر ارسال می‌کند و تحویل حدود شش ساعت عقب افتاده است؛ وضعیت شدید است.,supplier_delay,A,6.0,0.85,train
+fa_032,fa,محموله تامین کننده برای فروشگاه ب دیر رسیده و تامین برای ۳ ساعت به تعویق افتاده است.,supplier_delay,B,3.0,0.5,train
+fa_033,fa,تاخیر تامین کننده باعث شده موجودی فروشگاه ج برای ۹۰ دقیقه در خطر باشد؛ شدت زیاد.,supplier_delay,C,1.5,0.7,train
+fa_034,fa,ارسال محموله از تامین کننده به فروشگاه الف حدود دو روز تاخیر دارد.,supplier_delay,A,48.0,0.25,validation
+fa_035,fa,گزارش تاخیر تامین کننده برای فروشگاه ب رسیده است؛ مدت تاخیر حدود دوازده ساعت.,supplier_delay,B,12.0,0.45,test
+fa_036,fa,تامین کننده محموله فروشگاه ج را با تاخیر ارسال می‌کند و تحویل حدود عقب افتاده است؛ وضعیت شدید است.,supplier_delay,C,,0.85,train
+fa_037,fa,محموله تامین کننده برای دیر رسیده و تامین برای چهار ساعت به تعویق افتاده است.,supplier_delay,,4.0,0.5,train
+fa_038,fa,مشکلی در مسیر پیش آمده و ارسال‌ها متوقف‌اند و شرایط نامشخص است.,supplier_delay,,,0.7,train
+fa_039,fa,ارسال محموله از تامین کننده به فروشگاه ج حدود ۳ ساعت تاخیر دارد.,supplier_delay,C,3.0,0.25,validation
+fa_040,fa,گزارش تاخیر تامین کننده برای فروشگاه الف رسیده است؛ مدت تاخیر حدود ۹۰ دقیقه.,supplier_delay,A,1.5,0.45,test
+fa_041,fa,در مسیر فروشگاه الف هیچ مشکلی نیست و همه چیز عادی است.,none,A,0.0,0.0,train
+fa_042,fa,ارسال‌ها به فروشگاه ب طبق برنامه انجام می‌شود و اختلالی نیست.,none,B,0.0,0.0,train
+fa_043,fa,وضعیت فروشگاه ج عادی است و مشکلی گزارش نشده است.,none,C,0.0,0.0,train
+fa_044,fa,بدون اختلال، تحویل بار به فروشگاه الف طبق برنامه پیش می‌رود.,none,A,0.0,0.0,validation
+fa_045,fa,همه چیز در مسیر فروشگاه ب طبیعی است و مسئله‌ای وجود ندارد.,none,B,0.0,0.0,test
+fa_046,fa,در مسیر فروشگاه ج هیچ مشکلی نیست و همه چیز عادی است.,none,C,0.0,0.0,train
+fa_047,fa,ارسال‌ها به فروشگاه الف طبق برنامه انجام می‌شود و اختلالی نیست.,none,A,0.0,0.0,train
+fa_048,fa,وضعیت فروشگاه ب عادی است و مشکلی گزارش نشده است.,none,B,0.0,0.0,train
+fa_049,fa,بدون اختلال، تحویل بار به فروشگاه ج طبق برنامه پیش می‌رود.,none,C,0.0,0.0,validation
+fa_050,fa,همه چیز در مسیر فروشگاه الف طبیعی است و مسئله‌ای وجود ندارد.,none,A,0.0,0.0,test
+fa_051,fa,مشکلی در عملیات پیش آمده است اما جزئیات آن مشخص نیست.,unknown,A,6.0,0.85,train
+fa_052,fa,گزارشی از یک اختلال منتشر شده و علت آن معلوم نیست.,unknown,B,3.0,0.5,train
+fa_053,fa,ایستایی در ارسال‌ها رخ داده است و اطلاعات کافی در دست نیست.,unknown,C,1.5,0.7,train
+fa_054,fa,یک مشکل نامشخص در زنجیره تحویل گزارش شده است.,unknown,,48.0,0.25,validation
+fa_055,fa,وضعیت مبهم است و هنوز نوع اختلال مشخص نشده است.,unknown,A,12.0,0.45,test
+fa_056,fa,مشکلی در عملیات پیش آمده است اما جزئیات آن مشخص نیست.,unknown,B,0.75,0.85,train
+fa_057,fa,گزارشی از یک اختلال منتشر شده و علت آن معلوم نیست.,unknown,C,4.0,0.5,train
+fa_058,fa,ایستایی در ارسال‌ها رخ داده است و اطلاعات کافی در دست نیست.,unknown,,,0.7,train
+fa_059,fa,یک مشکل نامشخص در زنجیره تحویل فروشگاه الف گزارش شده است.,unknown,A,6.0,0.25,validation
+fa_060,fa,وضعیت مبهم است و هنوز نوع اختلال مشخص نشده است.,unknown,B,3.0,0.45,test
+en_061,en,The route to store A is blocked for about six hours due to heavy traffic and the disruption is severe.,route_blockage,A,6.0,0.85,train
+en_062,en,The road to store B has been closed for 3 hours; conditions are moderate.,route_blockage,B,3.0,0.5,train
+en_063,en,Movement toward store C is stopped for 90 minutes because the route is blocked; severity is high.,route_blockage,C,1.5,0.7,train
+en_064,en,Heavy traffic on the way to store A has caused a blockage of about two days.,route_blockage,A,48.0,0.25,validation
+en_065,en,Reports say the road to store B is blocked for about twelve hours; disruption severity is.,route_blockage,B,12.0,0.45,test
+en_066,en,The route to store C is blocked for about due to heavy traffic and the disruption is severe.,route_blockage,C,,0.85,train
+en_067,en,The road to the store has been closed for four hours; conditions are moderate.,route_blockage,,4.0,0.5,train
+en_068,en,A problem occurred on the way to the store and deliveries are stopped; details are unclear.,route_blockage,,,0.7,train
+en_069,en,Heavy traffic on the way to store C has caused a blockage of about 3 hours.,route_blockage,C,3.0,0.25,validation
+en_070,en,Reports say the road to store A is blocked for about 90 minutes; disruption severity is.,route_blockage,A,1.5,0.45,test
+en_071,en,The delivery truck on the way to store A broke down and repair will take about six hours; the situation is severe.,vehicle_breakdown,A,6.0,0.85,train
+en_072,en,The distribution vehicle for store B has broken down and is stopped for 3 hours.,vehicle_breakdown,B,3.0,0.5,train
+en_073,en,The truck carrying goods to store C failed; breakdown is high and repair takes 90 minutes.,vehicle_breakdown,C,1.5,0.7,train
+en_074,en,A vehicle carrying freight to store A suffered a breakdown and is stopped for about two days.,vehicle_breakdown,A,48.0,0.25,validation
+en_075,en,A vehicle breakdown on the route to store B was reported; downtime is about twelve hours and severity is.,vehicle_breakdown,B,12.0,0.45,test
+en_076,en,The delivery truck on the way to store C broke down and repair will take about ; the situation is severe.,vehicle_breakdown,C,,0.85,train
+en_077,en,The distribution vehicle for the store has broken down and is stopped for four hours.,vehicle_breakdown,,4.0,0.5,train
+en_078,en,A problem occurred on the way to the store and deliveries are stopped; details are unclear.,vehicle_breakdown,,,0.7,train
+en_079,en,A vehicle carrying freight to store C suffered a breakdown and is stopped for about 3 hours.,vehicle_breakdown,C,3.0,0.25,validation
+en_080,en,A vehicle breakdown on the route to store A was reported; downtime is about 90 minutes and severity is.,vehicle_breakdown,A,1.5,0.45,test
+en_081,en,Demand at store A has increased in a severe way and orders are high for about six hours.,demand_surge,A,6.0,0.85,train
+en_082,en,A surge of customers at store B has increased demand and this will last for 3 hours.,demand_surge,B,3.0,0.5,train
+en_083,en,A demand surge is happening at store C; conditions are high for about 90 minutes.,demand_surge,C,1.5,0.7,train
+en_084,en,Orders for store A suddenly surged and demand stays low for about two days.,demand_surge,A,48.0,0.25,validation
+en_085,en,Increased orders at store B were reported and workload is high for about twelve hours.,demand_surge,B,12.0,0.45,test
+en_086,en,Demand at store C has increased in a severe way and orders are high for about.,demand_surge,C,,0.85,train
+en_087,en,A surge of customers at the store has increased demand and this will last for four hours.,demand_surge,,4.0,0.5,train
+en_088,en,A problem occurred on the way to the store and deliveries are stopped; details are unclear.,demand_surge,,,0.7,train
+en_089,en,Orders for store C suddenly surged and demand stays low for about 3 hours.,demand_surge,C,3.0,0.25,validation
+en_090,en,Increased orders at store A were reported and workload is high for about 90 minutes.,demand_surge,A,1.5,0.45,test
+en_091,en,The supplier shipment to store A is delayed and delivery is about six hours late; the situation is severe.,supplier_delay,A,6.0,0.85,train
+en_092,en,The supplier delivery for store B arrived late and supply is delayed by about 3 hours.,supplier_delay,B,3.0,0.5,train
+en_093,en,A supplier delay puts stock at store C at risk for about 90 minutes; severity is high.,supplier_delay,C,1.5,0.7,train
+en_094,en,The supplier shipment to store A is delayed by about two days.,supplier_delay,A,48.0,0.25,validation
+en_095,en,A supplier delay for store B was reported; delay duration is about twelve hours.,supplier_delay,B,12.0,0.45,test
+en_096,en,The supplier shipment to store C is delayed and delivery is about late; the situation is severe.,supplier_delay,C,,0.85,train
+en_097,en,The supplier delivery for the store arrived late and supply is delayed by about four hours.,supplier_delay,,4.0,0.5,train
+en_098,en,A problem occurred on the way to the store and deliveries are stopped; details are unclear.,supplier_delay,,,0.7,train
+en_099,en,The supplier shipment to store C is delayed by about 3 hours.,supplier_delay,C,3.0,0.25,validation
+en_100,en,A supplier delay for store A was reported; delay duration is about 90 minutes.,supplier_delay,A,1.5,0.45,test
+en_101,en,There is no problem on the route to store A and everything is operating normally.,none,A,0.0,0.0,train
+en_102,en,Deliveries to store B are on schedule and there is no disruption.,none,B,0.0,0.0,train
+en_103,en,The situation at store C is normal and no problem has been reported.,none,C,0.0,0.0,train
+en_104,en,"Without any disruption, freight delivery to store A proceeds as planned.",none,A,0.0,0.0,validation
+en_105,en,Everything on the route to store B is fine and there is no issue.,none,B,0.0,0.0,test
+en_106,en,There is no problem on the route to store C and everything is operating normally.,none,C,0.0,0.0,train
+en_107,en,Deliveries to store A are on schedule and there is no disruption.,none,A,0.0,0.0,train
+en_108,en,The situation at store B is normal and no problem has been reported.,none,B,0.0,0.0,train
+en_109,en,"Without any disruption, freight delivery to store C proceeds as planned.",none,C,0.0,0.0,validation
+en_110,en,Everything on the route to store A is fine and there is no issue.,none,A,0.0,0.0,test
+en_111,en,A problem has occurred in operations but the details are not clear.,unknown,A,6.0,0.85,train
+en_112,en,A disruption was reported and its cause is unknown.,unknown,B,3.0,0.5,train
+en_113,en,Deliveries have stalled and there is not enough information available.,unknown,C,1.5,0.7,train
+en_114,en,An unclear problem in the delivery chain of the store was reported.,unknown,,48.0,0.25,validation
+en_115,en,The situation is ambiguous and the type of disruption is not yet known.,unknown,A,12.0,0.45,test
+en_116,en,A problem has occurred in operations but the details are not clear.,unknown,B,0.75,0.85,train
+en_117,en,A disruption was reported and its cause is unknown.,unknown,C,4.0,0.5,train
+en_118,en,Deliveries have stalled and there is not enough information available.,unknown,,,0.7,train
+en_119,en,An unclear problem in the delivery chain of store A was reported.,unknown,A,6.0,0.25,validation
+en_120,en,The situation is ambiguous and the type of disruption is not yet known.,unknown,B,3.0,0.45,test

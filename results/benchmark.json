@@ -1,0 +1,138 @@
+{
+  "protocol": {
+    "synthetic": true,
+    "scenarios": 40,
+    "reps": 200,
+    "seed": 123,
+    "provider": "rules_fallback",
+    "policy": {
+      "min_extraction_confidence": 0.55,
+      "max_tail_risk": 0.2,
+      "min_service_level": 0.85,
+      "service_target": 0.95,
+      "max_shortfall_prob": 0.1,
+      "max_cvar95_delay_hours": 4.0,
+      "max_fixed_cost": 600.0,
+      "max_unmet_demand_units": null,
+      "decision_abstain_probability": 0.7,
+      "tail_risk_aversion": 0.3,
+      "sla_breach_cost": 200.0
+    },
+    "policy_source": "examples/policy.json",
+    "separate_evaluation_draws": true,
+    "human_review_assumption": "On human_review/block the full-system arm records an escalation; its cost is that of the gate-selected plan (no human improvement modelled).",
+    "benchmark_episode_parser_accuracy": 0.875
+  },
+  "arms": [
+    {
+      "arm": "static_heuristic",
+      "n_episodes": 40,
+      "mean_cost": 749.36,
+      "cost_diff_vs_full_mean": 296.72,
+      "cost_diff_vs_full_ci95": [
+        178.64,
+        381.69
+      ],
+      "mean_service_level": 0.9824,
+      "mean_cvar95_delay": 2.291,
+      "mean_regret_vs_oracle": 295.61,
+      "unsafe_auto_rate": 0.025,
+      "escalation_rate": 0.0,
+      "mean_latency_s": 0.0
+    },
+    {
+      "arm": "deterministic_opt_only",
+      "n_episodes": 40,
+      "mean_cost": 455.48,
+      "cost_diff_vs_full_mean": 2.84,
+      "cost_diff_vs_full_ci95": [
+        0.06,
+        4.89
+      ],
+      "mean_service_level": 0.9824,
+      "mean_cvar95_delay": 0.365,
+      "mean_regret_vs_oracle": 1.72,
+      "unsafe_auto_rate": 0.0,
+      "escalation_rate": 0.0,
+      "mean_latency_s": 0.0
+    },
+    {
+      "arm": "sim_no_gate",
+      "n_episodes": 40,
+      "mean_cost": 452.64,
+      "cost_diff_vs_full_mean": 0.0,
+      "cost_diff_vs_full_ci95": [
+        0.0,
+        0.0
+      ],
+      "mean_service_level": 0.9824,
+      "mean_cvar95_delay": 0.081,
+      "mean_regret_vs_oracle": -1.12,
+      "unsafe_auto_rate": 0.0,
+      "escalation_rate": 0.0,
+      "mean_latency_s": 0.0
+    },
+    {
+      "arm": "full_system_gate",
+      "n_episodes": 40,
+      "mean_cost": 452.64,
+      "cost_diff_vs_full_mean": 0.0,
+      "cost_diff_vs_full_ci95": [
+        0.0,
+        0.0
+      ],
+      "mean_service_level": 0.9824,
+      "mean_cvar95_delay": 0.081,
+      "mean_regret_vs_oracle": -1.12,
+      "unsafe_auto_rate": 0.0,
+      "escalation_rate": 0.325,
+      "mean_latency_s": 0.2381
+    },
+    {
+      "arm": "oracle_upper_bound",
+      "n_episodes": 40,
+      "mean_cost": 453.75,
+      "cost_diff_vs_full_mean": 1.12,
+      "cost_diff_vs_full_ci95": [
+        0.28,
+        1.92
+      ],
+      "mean_service_level": 0.9824,
+      "mean_cvar95_delay": 0.052,
+      "mean_regret_vs_oracle": 0.0,
+      "unsafe_auto_rate": 0.0,
+      "escalation_rate": 0.0,
+      "mean_latency_s": 0.0
+    }
+  ],
+  "parser_metrics": {
+    "overall_all_splits": {
+      "n": 120,
+      "accuracy": 0.6833
+    },
+    "train": {
+      "n": 72,
+      "accuracy": 0.6944
+    },
+    "validation": {
+      "n": 24,
+      "accuracy": 0.6667
+    },
+    "test": {
+      "n": 24,
+      "accuracy": 0.6667
+    },
+    "all_fa": {
+      "n": 60,
+      "accuracy": 0.6667
+    },
+    "all_en": {
+      "n": 60,
+      "accuracy": 0.7
+    },
+    "ood_overall": {
+      "n": 40,
+      "accuracy": 0.75
+    }
+  }
+}

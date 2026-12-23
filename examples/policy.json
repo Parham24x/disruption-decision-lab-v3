@@ -1,0 +1,13 @@
+{
+  "min_extraction_confidence": 0.55,
+  "max_tail_risk": 0.2,
+  "min_service_level": 0.85,
+  "service_target": 0.95,
+  "max_shortfall_prob": 0.1,
+  "max_cvar95_delay_hours": 4.0,
+  "max_fixed_cost": 600.0,
+  "max_unmet_demand_units": null,
+  "decision_abstain_probability": 0.7,
+  "tail_risk_aversion": 0.3,
+  "sla_breach_cost": 200.0
+}

@@ -1,0 +1,41 @@
+id,language,text,true_type,true_node,true_duration_hours,true_severity,split,provenance
+ood_fa_01,fa,جاده فرعی به سمت فروشگاه ب به خاطر سیل بسته شده و حداقل چهار ساعت امکان عبور نیست.,route_blockage,B,4.0,0.7,ood_test,synthetic_ood_handwritten
+ood_fa_02,fa,اتوبان H-B آبگرفتگی شدید دارد و برای ۳ ساعت غیرقابل عبور است.,route_blockage,B,3.0,0.85,ood_test,synthetic_ood_handwritten
+ood_fa_03,fa,به دلیل ریزش کوه مسیر فروشگاه الف فعلاً مسدود شده است.,route_blockage,A,,0.45,ood_test,synthetic_ood_handwritten
+ood_fa_04,fa,راهبندان سنگین در مسیر D-C گزارش شده؛ تاخیر حدود دو ساعت پیش‌بینی می‌شود.,route_blockage,C,2.0,0.7,ood_test,synthetic_ood_handwritten
+ood_fa_05,fa,خودرو V2 در مسیر فروشگاه ب پنچر شده و تعمیرش حدود ۹۰ دقیقه طول می‌کشد.,vehicle_breakdown,B,1.5,0.45,ood_test,synthetic_ood_handwritten
+ood_fa_06,fa,کامیون شماره 1 کنار جاده خاموش شده و نیاز به یدک کش دارد؛ وضعیت شدید است.,vehicle_breakdown,,0.0,0.85,ood_test,synthetic_ood_handwritten
+ood_fa_07,fa,موتور ماشین توزیع فروشگاه الف سوخته و تا پنج ساعت زمین‌گیر است.,vehicle_breakdown,A,5.0,0.45,ood_test,synthetic_ood_handwritten
+ood_fa_08,fa,باتری وانت شماره 2 خوابیده و حدود یک ساعت معطلی داریم.,vehicle_breakdown,,1.0,0.45,ood_test,synthetic_ood_handwritten
+ood_fa_09,fa,پیک فروش در فروشگاه ج باعث شده سفارش‌ها ناگهان جهش کنند؛ شرایط شدید است.,demand_surge,C,,0.85,ood_test,synthetic_ood_handwritten
+ood_fa_10,fa,فروشگاه ب با صف طولانی و تقاضای بالا روبروست که حداقل سه ساعت ادامه دارد.,demand_surge,B,3.0,0.7,ood_test,synthetic_ood_handwritten
+ood_fa_11,fa,فروش فوق العاده در فروشگاه الف حجم سفارش را به شدت بالا برده برای دو ساعت.,demand_surge,A,2.0,0.45,ood_test,synthetic_ood_handwritten
+ood_fa_12,fa,تولید عقب افتاده و تامین کننده محموله فروشگاه ب را شش ساعت دیرتر می‌فرستد.,supplier_delay,B,6.0,0.45,ood_test,synthetic_ood_handwritten
+ood_fa_13,fa,بار فروشگاه ج در گمرک گیر کرده و تاخیر کارخانه حدود یک روز است.,supplier_delay,C,24.0,0.45,ood_test,synthetic_ood_handwritten
+ood_fa_14,fa,عدم ارسال تامین کننده برای فروشگاه الف باعث تعویق هشت ساعته شده است.,supplier_delay,A,8.0,0.45,ood_test,synthetic_ood_handwritten
+ood_fa_15,fa,مسیر فروشگاه ب قبلاً بسته بود ولی الان باز شده و تردد عادی است.,none,B,0.0,0.0,ood_test,synthetic_ood_handwritten
+ood_fa_16,fa,خرابی خودرو V1 برطرف شده و الان همه چیز عادی است.,none,,0.0,0.0,ood_test,synthetic_ood_handwritten
+ood_fa_17,fa,در مسیر فروشگاه الف هیچ پنچری یا سیل نیست؛ وضعیت کاملاً طبیعی است.,none,A,0.0,0.0,ood_test,synthetic_ood_handwritten
+ood_fa_18,fa,راننده فقط گفته «اوضاع ناجور شده» اما مشخص نکرده کجا و چرا.,unknown,,,0.45,ood_test,synthetic_ood_handwritten
+ood_fa_19,fa,یک اتفاق نامعلوم در ارسال‌های امروز افتاده و فعلاً اطلاعات دقیق نداریم.,unknown,,,0.45,ood_test,synthetic_ood_handwritten
+ood_fa_20,fa,وضعیت فروشگاه ج مبهم است و تیم عملیات هنوز علت ایستایی را نمی‌داند.,unknown,C,,0.45,ood_test,synthetic_ood_handwritten
+ood_en_01,en,Heavy flooding washed out edge H-B; expect closure for about 5 hours.,route_blockage,B,5.0,0.7,ood_test,synthetic_ood_handwritten
+ood_en_02,en,A landslide left the corridor to store A completely impassable for four hours.,route_blockage,A,4.0,0.45,ood_test,synthetic_ood_handwritten
+ood_en_03,en,Gridlock near store C is forcing a detour for roughly 2 hours; major impact.,route_blockage,C,2.0,0.85,ood_test,synthetic_ood_handwritten
+ood_en_04,en,Road closed from D to B due to flooding; severe delay expected for six hours.,route_blockage,B,6.0,0.85,ood_test,synthetic_ood_handwritten
+ood_en_05,en,Vehicle V2 got a flat tire near store B and needs about 90 minutes to swap.,vehicle_breakdown,B,1.5,0.45,ood_test,synthetic_ood_handwritten
+ood_en_06,en,Truck 1 overheated and had to be towed; downtime around 3 hours.,vehicle_breakdown,,3.0,0.45,ood_test,synthetic_ood_handwritten
+ood_en_07,en,Engine failure on delivery van 2 en route to store C; severe disruption for 6 hours.,vehicle_breakdown,C,6.0,0.85,ood_test,synthetic_ood_handwritten
+ood_en_08,en,Minor puncture reported on V1 heading to store A; stalled for 45 minutes.,vehicle_breakdown,A,0.75,0.25,ood_test,synthetic_ood_handwritten
+ood_en_09,en,Panic buying hit store B with an unexpected spike in orders for 3 hours.,demand_surge,B,3.0,0.45,ood_test,synthetic_ood_handwritten
+ood_en_10,en,Peak demand at store A pushed order volume way up for the next four hours.,demand_surge,A,4.0,0.45,ood_test,synthetic_ood_handwritten
+ood_en_11,en,Orders surged unexpectedly at store C; high load expected for two hours.,demand_surge,C,2.0,0.7,ood_test,synthetic_ood_handwritten
+ood_en_12,en,Customs delay is holding up vendor stock for store B by twelve hours.,supplier_delay,B,12.0,0.45,ood_test,synthetic_ood_handwritten
+ood_en_13,en,Factory delay put store A shipment on backorder for about 8 hours.,supplier_delay,A,8.0,0.45,ood_test,synthetic_ood_handwritten
+ood_en_14,en,Upstream delay from the late vendor pushed store C delivery back by 6 hours.,supplier_delay,C,6.0,0.45,ood_test,synthetic_ood_handwritten
+ood_en_15,en,"The road to store B was blocked earlier, but it has reopened now.",none,B,0.0,0.0,ood_test,synthetic_ood_handwritten
+ood_en_16,en,"Edge D-A had a closure this morning, however the issue is resolved and traffic resumed.",none,A,0.0,0.0,ood_test,synthetic_ood_handwritten
+ood_en_17,en,No flooding and no breakdown on the route to store C; back to normal.,none,C,0.0,0.0,ood_test,synthetic_ood_handwritten
+ood_en_18,en,Ops flagged something weird on the morning run but gave zero details.,unknown,,,0.45,ood_test,synthetic_ood_handwritten
+ood_en_19,en,Still waiting to hear what actually happened with the shipment.,unknown,,,0.45,ood_test,synthetic_ood_handwritten
+ood_en_20,en,Unclear incident near store A; root cause not confirmed yet.,unknown,A,,0.45,ood_test,synthetic_ood_handwritten
