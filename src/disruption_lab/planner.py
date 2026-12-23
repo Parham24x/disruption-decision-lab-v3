@@ -20,7 +20,12 @@ import math
 from collections import defaultdict
 from statistics import NormalDist
 
-from disruption_lab.graph import blocked_edges_for_disruption, simple_paths
+from disruption_lab.graph import (
+    blocked_edges_for_disruption,
+    path_travel_mean,
+    path_trip_cost,
+    simple_paths,
+)
 from disruption_lab.models import (
     BACKUP_VEHICLE_ID,
     DisruptionKind,
@@ -180,13 +185,18 @@ def _legs(
     ]
 
 
-def _est_cost(
+def _est_cost_components(
     network: NetworkState, path: list[Edge], vehicle_id: str, store: Node, qty: float
-) -> float:
-    """Single estimated-cost function shared by CP-SAT objective and greedy."""
+) -> tuple[float, float]:
+    """(base_cost, first_trip_tardiness_penalty) — the ONE cost model.
+
+    Greedy minimises base + first-trip tardiness. CP-SAT minimises base +
+    cumulative tardiness (sequencing-aware), so it uses only the base part
+    and adds its own tardiness terms. Same components, no double counting.
+    """
     cap = max(_capacity_of(network, vehicle_id), 1e-9)
     load = 0.25 + 0.5 * (qty / cap)
-    mean_t = sum(e.travel_mean_hours for e in path)
+    mean_t = path_travel_mean(path)
     sd_t = math.sqrt(sum(e.travel_sd_hours**2 for e in path))
     travel = mean_t + UNCERTAINTY_Z * sd_t
     veh = None if vehicle_id == BACKUP_VEHICLE_ID else network.vehicle_by_id(vehicle_id)
@@ -195,12 +205,16 @@ def _est_cost(
     tardiness = (
         max(0.0, arrival - store.deadline_hours) if store.deadline_hours is not None else 0.0
     )
-    hourly = _hourly(network, vehicle_id)
-    return (
-        sum(e.cost_per_trip for e in path)
-        + hourly * (load + travel)
-        + network.delay_penalty_per_unit_hour * qty * tardiness
-    )
+    base = path_trip_cost(path) + _hourly(network, vehicle_id) * (load + travel)
+    penalty = network.delay_penalty_per_unit_hour * qty * tardiness
+    return base, penalty
+
+
+def _est_cost(
+    network: NetworkState, path: list[Edge], vehicle_id: str, store: Node, qty: float
+) -> float:
+    base, penalty = _est_cost_components(network, path, vehicle_id, store, qty)
+    return base + penalty
 
 
 def _store_options(
@@ -211,7 +225,7 @@ def _store_options(
     for source in network.source_nodes():
         paths = simple_paths(network, source.id, store.id, frozenset(blocked), limit=per_source)
         options.extend((source, p) for p in paths)
-    options.sort(key=lambda sp: sum(e.cost_per_trip for e in sp[1]))
+    options.sort(key=lambda sp: path_trip_cost(sp[1]))
     return options[:4]
 
 
@@ -310,6 +324,63 @@ def _solve_greedy(
     return result
 
 
+def _cpsat_time_terms(model, vehicles, stores, x, options, planned, network, scale):
+    """Cumulative-sequencing tardiness terms (stores in deadline order)."""
+    late_terms = []
+    for veh in vehicles:
+        ordered = sorted(
+            [s for s in stores if any(k[0] == veh.id and k[1] == s.id for k in x)],
+            key=lambda s: s.deadline_hours if s.deadline_hours is not None else float("inf"),
+        )
+        running = model.NewIntVar(0, 10**7, f"t_{veh.id}")
+        start = max(network.current_time_hours, veh.available_at_hours)
+        model.Add(running == int(round(start * scale)))
+        for store in ordered:
+            for pi, (_source, path) in enumerate(options[store.id]):
+                key = (veh.id, store.id, pi)
+                if key not in x:
+                    continue
+                var = x[key]
+                mean_t = path_travel_mean(path)
+                sd_t = math.sqrt(sum(e.travel_sd_hours**2 for e in path))
+                buffer_t = int(round(UNCERTAINTY_Z * sd_t * scale))
+                load = int(round((0.25 + 0.5 * planned[store.id] / veh.capacity_units) * scale))
+                ret = int(round(mean_t * scale))
+                arr = model.NewIntVar(0, 10**7, f"arr_{veh.id}_{store.id}_{pi}")
+                model.Add(
+                    arr == running + load + int(round(mean_t * scale)) + buffer_t
+                ).OnlyEnforceIf(var)
+                model.Add(arr == 0).OnlyEnforceIf(var.Not())
+                if store.deadline_hours is not None:
+                    late = model.NewIntVar(0, 10**7, f"late_{veh.id}_{store.id}_{pi}")
+                    deadline_i = int(round(store.deadline_hours * scale))
+                    model.Add(late >= arr - deadline_i).OnlyEnforceIf(var)
+                    model.Add(late == 0).OnlyEnforceIf(var.Not())
+                    coef = max(
+                        1, int(round(network.delay_penalty_per_unit_hour * planned[store.id]))
+                    )
+                    late_terms.append(late * coef)
+                nxt = model.NewIntVar(0, 10**7, f"nxt_{veh.id}_{store.id}_{pi}")
+                model.Add(
+                    nxt == running + load + int(round(mean_t * scale)) + buffer_t + ret
+                ).OnlyEnforceIf(var)
+                model.Add(nxt == running).OnlyEnforceIf(var.Not())
+                running = nxt
+    return late_terms
+
+
+def _cpsat_cost_terms(x, options, stores, planned, network, scale):
+    """Base-cost terms only; tardiness comes from _cpsat_time_terms."""
+    store_by_id = {s.id: s for s in stores}
+    terms = []
+    for (vid, sid, pi), var in x.items():
+        base, _penalty = _est_cost_components(
+            network, options[sid][pi][1], vid, store_by_id[sid], planned[sid]
+        )
+        terms.append(var * int(round(base * scale)))
+    return terms
+
+
 def _solve_cpsat(
     network: NetworkState,
     stores: list[Node],
@@ -342,71 +413,8 @@ def _solve_cpsat(
                 terms.append(var * int(round(planned[sid] * scale)))
         if terms:
             model.Add(sum(terms) <= int(round(source.inventory_units * scale)))
-    # Cumulative-time tardiness per vehicle, stores in deadline order.
-    late_terms = []
-    for veh in vehicles:
-        ordered = sorted(
-            [s for s in stores if any(k[0] == veh.id and k[1] == s.id for k in x)],
-            key=lambda s: s.deadline_hours if s.deadline_hours is not None else float("inf"),
-        )
-        running = model.NewIntVar(0, 10**7, f"t_{veh.id}")
-        model.Add(
-            running == int(round(max(network.current_time_hours, veh.available_at_hours) * scale))
-        )
-        for store in ordered:
-            for pi, (_source, path) in enumerate(options[store.id]):
-                key = (veh.id, store.id, pi)
-                if key not in x:
-                    continue
-                var = x[key]
-                mean_t = sum(e.travel_mean_hours for e in path)
-                sd_t = math.sqrt(sum(e.travel_sd_hours**2 for e in path))
-                leg = int(round((UNCERTAINTY_Z * sd_t) * scale))
-                load = int(round((0.25 + 0.5 * planned[store.id] / veh.capacity_units) * scale))
-                ret = int(round(mean_t * scale))
-                arr = model.NewIntVar(0, 10**7, f"arr_{veh.id}_{store.id}_{pi}")
-                model.Add(arr == running + load + int(round(mean_t * scale)) + leg).OnlyEnforceIf(
-                    var
-                )
-                model.Add(arr == 0).OnlyEnforceIf(var.Not())
-                if store.deadline_hours is not None:
-                    late = model.NewIntVar(0, 10**7, f"late_{veh.id}_{store.id}_{pi}")
-                    model.Add(late >= arr - int(round(store.deadline_hours * scale))).OnlyEnforceIf(
-                        var
-                    )
-                    model.Add(late == 0).OnlyEnforceIf(var.Not())
-                    coef = max(
-                        1, int(round(network.delay_penalty_per_unit_hour * planned[store.id]))
-                    )
-                    late_terms.append(late * coef)
-                nxt = model.NewIntVar(0, 10**7, f"nxt_{veh.id}_{store.id}_{pi}")
-                model.Add(
-                    nxt == running + load + int(round(mean_t * scale)) + leg + ret
-                ).OnlyEnforceIf(var)
-                model.Add(nxt == running).OnlyEnforceIf(var.Not())
-                running = nxt
-    cost_terms = []
-    for (vid, sid, pi), var in x.items():
-        store = next(s for s in stores if s.id == sid)
-        c = _est_cost(network, options[sid][pi][1], vid, store, planned[sid])
-        # _est_cost already includes hourly*(load+travel); CP-SAT adds tardiness
-        # separately with cumulative sequencing, so subtract its first-trip
-        # tardiness part to avoid double counting.
-        cap = max(network.vehicle_by_id(vid).capacity_units, 1e-9)
-        mean_t = sum(e.travel_mean_hours for e in options[sid][pi][1])
-        sd_t = math.sqrt(sum(e.travel_sd_hours**2 for e in options[sid][pi][1]))
-        load = 0.25 + 0.5 * planned[sid] / cap
-        arrival1 = (
-            max(network.current_time_hours, network.vehicle_by_id(vid).available_at_hours)
-            + load
-            + mean_t
-            + UNCERTAINTY_Z * sd_t
-        )
-        tard1 = (
-            max(0.0, arrival1 - store.deadline_hours) if store.deadline_hours is not None else 0.0
-        )
-        c -= network.delay_penalty_per_unit_hour * planned[sid] * tard1
-        cost_terms.append(var * int(round(c * scale)))
+    late_terms = _cpsat_time_terms(model, vehicles, stores, x, options, planned, network, scale)
+    cost_terms = _cpsat_cost_terms(x, options, stores, planned, network, scale)
     model.Minimize(sum(cost_terms) + sum(late_terms))
     solver = cp_model.CpSolver()
     solver.parameters.max_time_in_seconds = 5.0

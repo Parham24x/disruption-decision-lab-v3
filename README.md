@@ -6,6 +6,15 @@
 
 [فارسی](README_FA.md) · [Workflow design](docs/workflow.md) · [What changed from v2](docs/migration-from-v2.md) · [Limitations](docs/limitations.md)
 
+<br/>
+<br/>
+
+<a href="https://github.com/Parham24x/disruption-agentic-lab/actions/workflows/ci.yml"><img src="https://github.com/Parham24x/disruption-agentic-lab/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+<img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.11+" />
+<img src="https://img.shields.io/badge/LangGraph-agentic%20workflow-1C3C3C?style=flat-square" alt="LangGraph" />
+<img src="https://img.shields.io/badge/OR--Tools-CPSAT-4285F4?style=flat-square&logo=google&logoColor=white" alt="OR-Tools" />
+<img src="https://img.shields.io/badge/License-MIT-2EA043?style=flat-square" alt="MIT License" />
+
 </div>
 
 An operator message (Persian, English, or mixed) arrives: a blocked route, a
@@ -60,7 +69,7 @@ disruption-lab demo --message "A truck broke down for 2 hours" \
 # With an LLM (local Ollama example; cloud works the same way):
 export DISRUPTION_LAB_LLM_MODEL=llama3.1
 export DISRUPTION_LAB_LLM_BASE_URL=http://localhost:11434/v1
-disruption-lab demo --message-file examples/message_multi_en.txt --provider llm
+disruption-lab demo --message-file examples/message_multi_en.txt --provider auto
 
 disruption-lab doctor          # which providers/modes are configured?
 disruption-lab benchmark --scenarios 40 --reps 200 --seed 123
@@ -80,6 +89,20 @@ traffic and the disruption is severe."* → verified extraction
 decision. A truck-breakdown message with no identifiable location is
 escalated to the human interrupt (regression-tested) — the v2
 article-"A"-as-store-A false approval is fixed.
+
+```json
+{
+  "signal": {"disruptions": [{"kind": "route_blockage", "node_id": "B",
+    "duration_hours": 6.0, "probability": 0.895, "evidence": "blocked"}],
+    "provider": "rules_fallback"},
+  "verification": {"ok": true, "extraction_confidence": 0.895},
+  "plans_evaluated": 9,
+  "pareto_plan_ids": ["reroute_V2_B", "wait_V2_B", "solver_ortools"],
+  "gate": {"outcome": "auto_approve", "selected_plan_id": "solver_ortools"},
+  "status": "auto_approved",
+  "trace_steps": ["extract", "verify", "plan", "simulate", "decide", "gate", "explain", "finish"]
+}
+```
 
 ## Benchmark (synthetic, pre-registered policy)
 
@@ -119,16 +142,18 @@ src/disruption_lab/
   llm.py          extraction providers: LangChain / HTTP / fake / offline rules
   verification.py deterministic evidence + catalog-id verifier (the guardrail)
   agent.py        LangGraph workflow: extract→verify→plan→simulate→decide→gate→human→explain
+  graph.py        path enumeration + the one shared blockage definition
   planner.py      templates + CP-SAT assignment with path choice (per-trip capacity)
   scenarios.py    multi-label correlated scenario sampler (edge lognormal from mean/SD)
-  simulation.py   SimPy evaluator + shared deterministic timeline/cost
+  simulation.py   SimPy evaluator + shared deterministic timeline/cost + summarize_reps
+  pareto.py       Pareto marking + policy-derived selection weights
   decision.py     advisory decision-model providers (local scorer / HTTP service)
   gate.py         pre-registered Policy + deterministic gate
   feedback.py     realised-outcome feedback (predictions never ingested as observations)
   replanning.py   event-driven replanning on the deterministic timeline
-  benchmark.py    slim benchmark: paired CIs, all-split parser metrics
+  benchmark.py    slim benchmark: paired CIs, all-split parser metrics, one sim pass per plan
   cli.py          demo / parse / benchmark / sensitivity / doctor
-examples/         network (depot+supplier+hub+4 stores), messages, policy.json
+examples/         network (depot+supplier+hub+4 stores), EN/FA/multi messages, policy.json
 docs/             workflow design, benchmark protocol, limitations, v2→v3 migration
 tests/            offline tests incl. LangGraph retry + human interrupt/resume
 data/             synthetic parser evaluation CSVs (all splits reported)

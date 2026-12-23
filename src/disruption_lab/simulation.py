@@ -94,17 +94,44 @@ def _supplier_affected(
     return None
 
 
+# --- shared leg effects: ONE definition used by the stochastic simulator
+# --- and by estimate_arrivals (deterministic timeline). Keeping these in
+# --- one place is what guarantees deterministic_cost == zero-variance sim.
+
+
+def _supplier_wait(active, network, source_id: str, first: bool) -> float:
+    if not first:
+        return 0.0
+    sup = _supplier_affected(active, network, source_id)
+    return sup.duration_hours * sup.severity if sup is not None else 0.0
+
+
+def _blockage_extra(clearance: dict[str, float], edge_id: str, now_abs: float, t0: float) -> float:
+    if edge_id not in clearance:
+        return 0.0
+    return max(0.0, t0 + clearance[edge_id] - now_abs)
+
+
+def _breakdown_extra(active, vehicle_id: str, first: bool) -> float:
+    if not first:
+        return 0.0
+    return sum(
+        a.duration_hours * a.severity * 0.5
+        for a in active
+        if a.kind is DisruptionKind.VEHICLE_BREAKDOWN and a.vehicle_id == vehicle_id
+    )
+
+
+def _effective_cap(network: NetworkState, vehicle_id: str, edge) -> float:
+    return max(min(vehicle_capacity(network, vehicle_id), edge.capacity_units), 1e-9)
+
+
 def simulate_plan_scenario(
     plan: RecoveryPlan, scenario: ScenarioDraw, network: NetworkState
 ) -> RepResult:
     env = simpy.Environment()
     docks = {n.id: simpy.Resource(env, capacity=max(1, n.dock_capacity)) for n in network.nodes}
     clearance = _blockage_clearance(scenario, network)
-    broken = {
-        a.vehicle_id
-        for a in scenario.active
-        if a.kind is DisruptionKind.VEHICLE_BREAKDOWN and a.vehicle_id
-    }
     by_vehicle: dict[str, list] = defaultdict(list)
     for a in plan.assignments:
         by_vehicle[a.vehicle_id].append(a)
@@ -145,20 +172,12 @@ def simulate_plan_scenario(
             if now_abs < start_at:
                 yield env.timeout(start_at - now_abs)
 
-            if first:
-                sup = _supplier_affected(scenario.active, network, a.source_node_id)
-                if sup is not None:
-                    wait = sup.duration_hours * sup.severity
-                    yield env.timeout(wait)
-                    busy_time[vehicle_id] += wait
+            wait = _supplier_wait(scenario.active, network, a.source_node_id, first)
+            if wait > 0:
+                yield env.timeout(wait)
+                busy_time[vehicle_id] += wait
 
-            cap = max(
-                min(
-                    vehicle_capacity(network, vehicle_id),
-                    edge.capacity_units,
-                ),
-                1e-9,
-            )
+            cap = _effective_cap(network, vehicle_id, edge)
             effective_qty = min(a.quantity_units, cap)
             load_time = (0.25 + 0.5 * (effective_qty / cap)) * scenario.service_multiplier
             with docks[a.source_node_id].request() as req:
@@ -167,17 +186,13 @@ def simulate_plan_scenario(
             busy_time[vehicle_id] += load_time
 
             travel = scenario.travel_times.get(edge.id, edge.travel_mean_hours)
-            if edge.id in clearance:
-                now_abs = network.current_time_hours + env.now
-                remaining = max(
-                    0.0,
-                    network.current_time_hours + clearance[edge.id] - now_abs,
-                )
-                travel += remaining
-            if first and vehicle_id in broken:
-                for a2 in scenario.active:
-                    if a2.kind is DisruptionKind.VEHICLE_BREAKDOWN and a2.vehicle_id == vehicle_id:
-                        travel += a2.duration_hours * a2.severity * 0.5
+            travel += _blockage_extra(
+                clearance,
+                edge.id,
+                network.current_time_hours + env.now,
+                network.current_time_hours,
+            )
+            travel += _breakdown_extra(scenario.active, vehicle_id, first)
             if scenario.secondary_disruption:
                 travel *= 1.25
 
@@ -305,26 +320,17 @@ def estimate_arrivals(
                 leg_busy += ret
                 loc = a.source_node_id
             now = max(now, network.current_time_hours + a.departure_offset_hours)
-            if first:
-                sup = _supplier_affected(active, network, a.source_node_id)
-                if sup is not None:
-                    wait = sup.duration_hours * sup.severity
-                    now += wait
-                    leg_busy += wait
-            cap = max(min(vehicle_capacity(network, vehicle_id), edge.capacity_units), 1e-9)
+            wait = _supplier_wait(active, network, a.source_node_id, first)
+            now += wait
+            leg_busy += wait
+            cap = _effective_cap(network, vehicle_id, edge)
             eff = min(a.quantity_units, cap)
             load_t = 0.25 + 0.5 * (eff / cap)
             now += load_t
             leg_busy += load_t
             travel = edge.travel_mean_hours
-            if edge.id in clearance:
-                travel += max(0.0, network.current_time_hours + clearance[edge.id] - now)
-            if first and vehicle_id in {
-                x.vehicle_id for x in active if x.kind is DisruptionKind.VEHICLE_BREAKDOWN
-            }:
-                for x in active:
-                    if x.kind is DisruptionKind.VEHICLE_BREAKDOWN and x.vehicle_id == vehicle_id:
-                        travel += x.duration_hours * x.severity * 0.5
+            travel += _blockage_extra(clearance, edge.id, now, network.current_time_hours)
+            travel += _breakdown_extra(active, vehicle_id, first)
             now += travel
             leg_busy += travel
             loc = a.target_node_id
@@ -380,6 +386,35 @@ def _mean_ci95(values: np.ndarray) -> tuple[float, float, float]:
     return mean, mean - 1.96 * sem, mean + 1.96 * sem
 
 
+def summarize_reps(
+    plan_id: str, reps: list[RepResult], service_target: float = DEFAULT_SERVICE_TARGET
+) -> PlanEvaluation:
+    """Aggregate replications into one PlanEvaluation.
+
+    Single aggregation path used by ``evaluate_plans`` and by callers (the
+    benchmark) that also need per-rep results — so a plan is never simulated
+    twice just to get both its summary and its replications.
+    """
+    costs = np.array([r.cost for r in reps], dtype=float)
+    delays = np.array([r.weighted_delay_hours for r in reps], dtype=float)
+    services = np.array([r.service_level for r in reps], dtype=float)
+    mean_cost, ci_low, ci_high = _mean_ci95(costs)
+    return PlanEvaluation(
+        plan_id=plan_id,
+        reps=len(reps),
+        mean_cost=mean_cost,
+        cost_ci_low=ci_low,
+        cost_ci_high=ci_high,
+        mean_weighted_delay_hours=float(delays.mean()),
+        p95_delay_hours=float(np.percentile(delays, 95)),
+        cvar95_delay_hours=compute_cvar(delays, alpha=0.95),
+        service_level=float(services.mean()),
+        service_level_shortfall_prob=float(np.mean(services < service_target)),
+        tail_risk_probability=float(np.mean(delays > TAIL_DELAY_THRESHOLD_HOURS)),
+        unmet_demand_units=float(np.mean([r.unmet_demand_units for r in reps])),
+    )
+
+
 def evaluate_plans(
     plans: list[RecoveryPlan],
     scenarios: list[ScenarioDraw],
@@ -389,29 +424,12 @@ def evaluate_plans(
     """Evaluate every plan on the same scenario draws (common random numbers)."""
     if not scenarios:
         raise ValueError("scenarios must not be empty")
-    evaluations: list[PlanEvaluation] = []
-    for plan in plans:
-        if not plan.feasible:
-            continue
-        reps = evaluate_plan_reps(plan, scenarios, network)
-        costs = np.array([r.cost for r in reps], dtype=float)
-        delays = np.array([r.weighted_delay_hours for r in reps], dtype=float)
-        services = np.array([r.service_level for r in reps], dtype=float)
-        mean_cost, ci_low, ci_high = _mean_ci95(costs)
-        evaluations.append(
-            PlanEvaluation(
-                plan_id=plan.plan_id,
-                reps=len(reps),
-                mean_cost=mean_cost,
-                cost_ci_low=ci_low,
-                cost_ci_high=ci_high,
-                mean_weighted_delay_hours=float(delays.mean()),
-                p95_delay_hours=float(np.percentile(delays, 95)),
-                cvar95_delay_hours=compute_cvar(delays, alpha=0.95),
-                service_level=float(services.mean()),
-                service_level_shortfall_prob=float(np.mean(services < service_target)),
-                tail_risk_probability=float(np.mean(delays > TAIL_DELAY_THRESHOLD_HOURS)),
-                unmet_demand_units=float(np.mean([r.unmet_demand_units for r in reps])),
-            )
+    return [
+        summarize_reps(
+            plan.plan_id,
+            evaluate_plan_reps(plan, scenarios, network),
+            service_target,
         )
-    return evaluations
+        for plan in plans
+        if plan.feasible
+    ]

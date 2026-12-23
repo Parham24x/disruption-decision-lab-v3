@@ -35,7 +35,12 @@ from disruption_lab.pareto import (
 )
 from disruption_lab.planner import build_baseline_plan, generate_plans
 from disruption_lab.scenarios import ActiveDisruption, generate_scenarios
-from disruption_lab.simulation import deterministic_cost, evaluate_plan_reps, evaluate_plans
+from disruption_lab.simulation import (
+    deterministic_cost,
+    evaluate_plan_reps,
+    evaluate_plans,
+    summarize_reps,
+)
 from disruption_lab.verification import verify_signal
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -302,13 +307,12 @@ def run_benchmark(
                     }
                 )
                 continue
-            evs = evaluate_plans(
-                [plan_obj], eval_scenarios, network, service_target=policy.service_target
-            )
-            ev = evs[0]
+            # One simulation pass per selected plan: summary + per-rep safety
+            # both come from the same replications.
+            reps_list = evaluate_plan_reps(plan_obj, eval_scenarios, network)
+            ev = summarize_reps(plan_obj.plan_id, reps_list, policy.service_target)
             if arm == "oracle_upper_bound":
                 oracle_ev_cost = ev.mean_cost
-            reps_list = evaluate_plan_reps(plan_obj, eval_scenarios, network)
             is_auto = outcome == "auto_approve" or arm != "full_system_gate"
             arm_records[arm].append(
                 {

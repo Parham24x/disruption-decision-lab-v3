@@ -45,7 +45,7 @@ flowchart TD
 | `plan` | Deterministic candidate templates + OR-Tools CP-SAT (greedy fallback, same cost function) | Only via the validated `suggested_action` field, which merely reorders candidates | Infeasible candidates dropped with printed reasons; never silently |
 | `simulate` | Deterministic Monte Carlo + SimPy | No | Same scenario draws (CRN) for every plan |
 | `decide` | Decision-model provider: local transparent scorer, or any HTTP decision service (`POST /decisions`, Jev-style contract) | Advisory only | Provider failure → local scorer, noted in trace. Score can only *escalate* to human review, never approve/reject against policy |
-| `gate` | Deterministic pre-registered policy (`examples/policy.json`) | No | BLOCK when nothing is feasible/severely unsafe; HUMAN_REVIEW for unknown types, missing locations, low extraction confidence, or decision-model abstention |
+| `gate` | Deterministic pre-registered policy (`examples/policy.json`) | No | BLOCK when nothing is feasible/severely unsafe; HUMAN_REVIEW for unknown types, missing locations, low extraction confidence, or decision-model unsafe probability ≥ policy threshold |
 | `human` | LangGraph `interrupt()` + `Command(resume=...)` | No (this is the human) | Graph state is checkpointed; CLI prompts and resumes the same thread |
 | `explain` | Template by default; LLM optional over structured facts only | Wording only | If the LLM text does not mention the actual selected plan, template text is used |
 

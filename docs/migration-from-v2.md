@@ -13,5 +13,5 @@
 | PuLP fallback broken on current PuLP, failures swallowed silently | PuLP dropped; CP-SAT → greedy share one cost function; backend reported honestly |
 | Feedback recorded predictions as observations (self-confirming posterior) | Realised outcomes require operator-entered observed durations; predictions stored separately, never ingested as observations |
 | Replanning arrival estimates ignored sequencing | Replanning uses the simulator's deterministic timeline (`estimate_arrivals`); zero remaining demand → `no_action_needed`, not BLOCK |
-| 15 modules, ~54k-line benchmark, Streamlit UI | 11 focused modules, slim benchmark, CLI-first, Docker entrypoint; LangGraph state graph replaces hand-wired pipeline |
+| 15 modules, ~54k-line benchmark, Streamlit UI | 15 focused modules (incl. graph/verifier/decision), slim benchmark, CLI-first, Docker entrypoint; LangGraph state graph replaces hand-wired pipeline |
 | No agent/tool structure; LLM/Jev mentioned but absent | LangGraph workflow: extract→verify (self-correction loop)→plan→simulate→decision-score→gate→human interrupt→explain, with provider-agnostic LLM and decision-model adapters |

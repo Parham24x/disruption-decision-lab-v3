@@ -174,7 +174,7 @@ def build_parser() -> argparse.ArgumentParser:
     def add_common(p):
         p.add_argument("--network", default=str(_REPO_ROOT / "examples" / "network.json"))
         p.add_argument("--policy", default=None)
-        p.add_argument("--provider", choices=["auto", "rules", "llm", "fake"], default="auto")
+        p.add_argument("--provider", choices=["auto", "rules", "fake"], default="auto")
         p.add_argument("--fake-json", default=None)
         p.add_argument("--message")
         p.add_argument("--message-file")
@@ -200,7 +200,7 @@ def build_parser() -> argparse.ArgumentParser:
     bench.add_argument("--seed", type=int, default=123)
     bench.add_argument("--out-dir", default=str(_REPO_ROOT / "results"))
     bench.add_argument("--policy", default=str(_REPO_ROOT / "examples" / "policy.json"))
-    bench.add_argument("--provider", choices=["auto", "rules", "llm", "fake"], default="rules")
+    bench.add_argument("--provider", choices=["auto", "rules", "fake"], default="rules")
     bench.add_argument("--fake-json", default=None)
     bench.set_defaults(func=_cmd_benchmark)
 

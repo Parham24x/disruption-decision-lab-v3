@@ -38,12 +38,29 @@ disruption-lab demo --message-file examples/message_fa.txt \
 # با LLM: هر endpoint سازگار با OpenAI؛ محلی با Ollama:
 export DISRUPTION_LAB_LLM_MODEL=llama3.1
 export DISRUPTION_LAB_LLM_BASE_URL=http://localhost:11434/v1
-disruption-lab demo --message-file examples/message_multi_en.txt --provider llm
+disruption-lab demo --message-file examples/message_multi_en.txt --provider auto
 
 disruption-lab doctor    # وضعیت پرووایدرها
 disruption-lab benchmark --scenarios 40 --reps 200 --seed 123
 python -m pytest -q
 ```
+
+## نتایج بنچمارک (سنتتیک، سیاست ازپیش‌ثبت‌شده)
+
+اجرا: ۴۰ اپیزود × ۲۰۰ تکرار، seed ‏123، پرووایدر قاعده‌ای آفلاین
+(جزئیات: `results/benchmark.json`).
+
+| بازو | میانگین هزینه | اختلاف با سیستم کامل [CI95] | سطح سرویس | CVaR95 | ارجاع به انسان |
+|---|---:|---|---:|---:|---:|
+| `static_heuristic` | 749.4 | +296.7 ‏[178.6, 381.7] | 0.982 | 2.29 | 0.000 |
+| `deterministic_opt_only` | 455.5 | +2.8 ‏[0.1, 4.9] | 0.982 | 0.36 | 0.000 |
+| `sim_no_gate` | 452.6 | 0.0 | 0.982 | 0.08 | 0.000 |
+| **`full_system_gate`** | **452.6** | — | **0.982** | **0.08** | **0.325** |
+| `oracle_upper_bound` | 453.8 | +1.1 ‏[0.3, 1.9] | 0.982 | 0.05 | 0.000 |
+
+صادقانه: در این اپیزودهای مصنوعی آسان، Gate عمدتاً escalate می‌کند و هزینه‌اش
+با `sim_no_gate` برابر می‌ماند؛ سود آن این است که هیچ طرحی هنگام عدم قطعیت
+استخراج یا نزدیک‌شدن به حدود سیاست، خودکار اجرا نمی‌شود.
 
 ## تفاوت‌های کلیدی با v2
 

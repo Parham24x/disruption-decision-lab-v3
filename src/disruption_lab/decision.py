@@ -17,8 +17,11 @@ from disruption_lab.gate import Policy
 
 @dataclass(frozen=True)
 class DecisionResult:
+    """One advisory score. The gate escalates at/above its policy threshold;
+    there is deliberately no separate 'abstain' channel to keep the contract
+    to a single, auditable number."""
+
     unsafe_probability: float
-    abstain: bool
     rationale: str
     provider: str
 
@@ -46,8 +49,8 @@ class LocalDecisionScorer:
     """Transparent heuristic fallback. Documented formula, not fitted:
 
     ``risk_index`` is a weighted mean of metric/policy-threshold ratios;
-    probability is a logistic map centred at 0.8. Abstains near the boundary
-    or when extraction itself is uncertain.
+    probability is a logistic map centred at 0.8. Extraction uncertainty is
+    handled by the gate directly, not by this scorer.
     """
 
     name = "local_scorer"
@@ -63,12 +66,8 @@ class LocalDecisionScorer:
             + 0.35 * (features["shortfall_prob"] / max(p.max_shortfall_prob, 1e-9))
         )
         prob = 1.0 / (1.0 + math.exp(-6.0 * (idx - 0.8)))
-        abstain = (0.35 < prob < 0.70) or features[
-            "extraction_confidence"
-        ] < p.min_extraction_confidence
         return DecisionResult(
             unsafe_probability=float(prob),
-            abstain=bool(abstain),
             rationale=f"local risk index {idx:.2f} (1.0 = at policy limits)",
             provider=self.name,
         )
@@ -120,7 +119,6 @@ class HttpDecisionProvider:
             raise ValueError(f"decision service returned invalid probability: {data!r}")
         return DecisionResult(
             unsafe_probability=float(prob),
-            abstain=False,
             rationale=str(data.get("rationale", "remote decision service")),
             provider=self.name,
         )

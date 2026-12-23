@@ -181,8 +181,7 @@ def evaluate_gate(
             and ev.decision_unsafe_probability >= pol.decision_abstain_probability
         ):
             escalate_reasons.append(
-                "decision model abstains (unsafe probability above policy threshold); "
-                "human review required"
+                "decision-model unsafe probability above policy threshold; human review required"
             )
         if escalate_reasons:
             return GateDecision(

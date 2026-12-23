@@ -86,7 +86,7 @@
       "mean_regret_vs_oracle": -1.12,
       "unsafe_auto_rate": 0.0,
       "escalation_rate": 0.325,
-      "mean_latency_s": 0.2381
+      "mean_latency_s": 0.2435
     },
     {
       "arm": "oracle_upper_bound",
