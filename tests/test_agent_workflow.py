@@ -160,6 +160,19 @@ def test_end_to_end_fake_provider_trace_and_gate():
     assert result.explanation  # template explanation always produced
 
 
+def test_cli_summary_format_is_practical_and_faithful():
+    # Default demo output is an operator-readable summary; it must carry the
+    # same facts (gate outcome, selected plan, numbers) as the JSON payload.
+    from disruption_lab.cli import format_summary
+
+    result = run_agent(EN_MSG, NETWORK, provider=RuleFallbackProvider(), reps=60, seed=42)
+    text = format_summary(result)
+    assert "Disruption extracted" in text
+    assert result.gate.selected_plan_id in text
+    assert result.gate.outcome.value in text
+    assert "Trace:" in text
+
+
 def test_invalid_json_from_llm_abstains_not_crashes():
     from langchain_core.language_models.fake_chat_models import FakeListChatModel
 

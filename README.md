@@ -88,7 +88,9 @@ traffic and the disruption is severe."* → verified extraction
 `solver_ortools`. The Persian demo message gives the same extraction and
 decision. A truck-breakdown message with no identifiable location is
 escalated to the human interrupt (regression-tested) — the v2
-article-"A"-as-store-A false approval is fixed.
+article-"A"-as-store-A false approval is fixed. The default demo output is
+the readable summary card above; add `--format json` for the full
+machine-readable payload (identical numbers, no recomputation).
 
 ```json
 {

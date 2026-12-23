@@ -61,8 +61,64 @@ def _cmd_demo(args: argparse.Namespace) -> int:
             {"decision": choice or "reject", "override_plan_id": override_id},
             audit_path=args.audit_file,
         )
-    print(json.dumps(result.to_demo_dict(), ensure_ascii=False, indent=2))
+    if args.format == "json":
+        print(json.dumps(result.to_demo_dict(), ensure_ascii=False, indent=2))
+    else:
+        print(format_summary(result))
     return 0
+
+
+def format_summary(result) -> str:
+    """Operator-readable demo summary. Pure formatting over AgentResult —
+    no recomputation, so numbers are identical to the JSON output."""
+    from disruption_lab.pareto import selection_score
+
+    lines: list[str] = []
+    lines.append("== Disruption extracted ==")
+    if result.signal.abstain or not result.signal.disruptions:
+        lines.append("  (extractor abstained — human review required)")
+    for d in result.signal.disruptions:
+        where = d.edge_id or d.node_id or "location unknown"
+        dur = f"{d.duration_hours:g}h" if d.duration_hours is not None else "duration?"
+        lines.append(
+            f"  - {d.kind.value} @ {where} (vehicle {d.vehicle_id or '-'}, "
+            f"{dur}, p={d.probability:.2f})"
+        )
+    v = result.verification
+    lines.append(
+        f"Verification: {'OK' if v.ok else 'NEEDS REVIEW'} "
+        f"(confidence {v.extraction_confidence:.2f}, dropped {v.dropped_count})"
+    )
+    for reason in v.reasons:
+        lines.append(f"  ! {reason}")
+
+    lines.append("")
+    lines.append("== Best plans (by selection score) ==")
+    lines.append("  plan              cost    CVaR95   service  shortfall  pareto")
+    ranked = sorted(result.evaluations, key=selection_score)[:5]
+    for ev in ranked:
+        mark = "*" if ev.pareto_optimal else " "
+        lines.append(
+            f"  {ev.plan_id:<17} {ev.mean_cost:7.1f}  {ev.cvar95_delay_hours:5.2f}h"
+            f"  {ev.service_level:.3f}   {ev.service_level_shortfall_prob:.3f}    {mark}"
+        )
+
+    lines.append("")
+    if result.gate is not None:
+        lines.append(
+            f"Gate: {result.gate.outcome.value}"
+            + (f"  ->  {result.gate.selected_plan_id}" if result.gate.selected_plan_id else "")
+        )
+        for reason in result.gate.reasons:
+            lines.append(f"  - {reason}")
+    lines.append(f"Status: {result.status}   Provider: {result.provider_name}")
+    if result.explanation:
+        lines.append("")
+        lines.append("== Explanation ==")
+        lines.append(result.explanation)
+    lines.append("")
+    lines.append("Trace: " + " -> ".join(str(t.get("step")) for t in result.trace))
+    return "\n".join(lines)
 
 
 def _cmd_parse(args: argparse.Namespace) -> int:
@@ -188,6 +244,12 @@ def build_parser() -> argparse.ArgumentParser:
     )
     demo.add_argument("--feedback-file", default=None)
     demo.add_argument("--audit-file", default=None)
+    demo.add_argument(
+        "--format",
+        choices=["summary", "json"],
+        default="summary",
+        help="summary = operator-readable card; json = full machine-readable payload",
+    )
     demo.set_defaults(func=_cmd_demo)
 
     parse = sub.add_parser("parse", help="Extract + verify only")
